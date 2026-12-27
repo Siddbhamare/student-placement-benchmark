@@ -1,0 +1,88 @@
+# Student placement: the best approach
+
+**Plain logistic regression is the best model for this data. It reaches an AUC of 0.6841, and the best possible is 0.6844.** AUC is how often a model ranks a placed student above an unplaced one, and 0.5 is guessing. This is a follow-up to a course project that predicted which students get placed and what they earn.
+
+> **The best possible score is known because the students are invented.** This synthetic Kaggle file came from a recipe: a formula plus numpy's random numbers with seed 42. The recipe was worked out from the data and rebuilds the file byte for byte, so every student's true chance is known. The scores say nothing about real students.
+
+![14 approaches and their distance to the best possible AUC of 0.6844. Plain logistic regression is the closest.](reports/figures/approaches.png)
+
+The [notebook](notebooks/01_best_approach.ipynb) tells the whole story, with the code.
+
+## What to use
+
+| Question | Answer |
+|---|---|
+| Who gets placed? | **Logistic regression on 13 features**, without class weights and without SMOTE |
+| What do they earn? | **Linear regression on 7 features**, within 1.53 LPA (lakh rupees a year) for 80% of students |
+| Whom to help? | **Call the riskiest students first**, until the counselling sessions run out |
+
+The models and the rule are in [`src/approach.py`](src/approach.py).
+
+## Before and after
+
+Each model calls a student in for counselling when the chance of placement looks low. These are the scores on the course project's 20,000 test students. The chart above uses other students. On these 20,000, knowing every true chance scores an AUC of 0.6858 and an accuracy of 69.9%. Saying "placed" for everyone is right for 68.5%.
+
+| | Model | Calls a student when the chance of placement is | AUC | Accuracy | Macro-F1 | Unplaced students reached |
+|---|---|---|---|---|---|---|
+| Course project | Logistic regression with class weights | 50% or less | 0.6856 | 63.3% | 0.614 | 65% |
+| Course project | Random forest with SMOTE | 60% or less | 0.6718 | 65.1% | 0.615 | 55% |
+| Course project | Random forest with SMOTE | 50% or less | 0.6718 | 69.0% | 0.576 | 27% |
+| Course project | Random forest, default settings | 50% or less | 0.6624 | 69.3% | 0.539 | 18% |
+| Course project | XGBoost, default settings | 50% or less | 0.6654 | 68.8% | 0.556 | 23% |
+| **Recommended** | Plain logistic regression | 50% or less | 0.6856 | 69.9% | 0.553 | 20% |
+| **Recommended** | Plain logistic regression | 63.5% or less, chosen on the training data | 0.6856 | 66.7% | 0.624 | 52% |
+| **Recommended** | Plain logistic regression | 66.7% or less (a risk of 1 in 3 or more) | 0.6856 | 64.5% | 0.618 | 60% |
+
+The three recommended rows are one model with three cutoffs. The first is best for accuracy, the second for macro-F1 (the average F1 score of the two groups), and the third reaches more unplaced students. With the same number of calls, the project's logistic regression reaches just as many, and its forests and XGBoost 1 to 2 percentage points fewer.
+
+![Calling the riskiest students first reaches far more unplaced students than calling at random. The course project's models are single points on or just below that curve.](reports/figures/calls.png)
+
+Newer library versions moved the forest and XGBoost scores by up to 0.1 percentage points from the submitted ones.
+
+## What we learned
+
+- **Class weights and SMOTE don't make a model better.** With them, logistic regression ranks the students practically the same, but its percentages break: when the model with class weights says 50%, the true chance is 68%. To call more students, move the cutoff instead. The project's forest ranks students slightly better without SMOTE (AUC 0.6760 against 0.6718).
+- **The cutoff matters more than the model.** Say that missing a student who needed help is as bad as wasting two sessions. Then call everyone whose risk is above 1 in 3. That does only 0.1% more harm than knowing every true chance. With the usual 50% cutoff it is 14%.
+- **If several colleges share the sessions, first decide how to split them.** One list with room for a fifth of all students reaches 50% of the unplaced students from Tier-3 colleges, but only 2% of those from Tier-1. A better model wouldn't change that.
+- **The simplest model wins because the recipe is simple.** It adds up weighted features, which is what logistic regression assumes. Forests, boosted trees, votes and PCA only add noise or lose information.
+- **The project's salary model was already as good as it gets.** Its Ridge model, this linear regression and the true average salaries all have a test RMSE of 1.1853 LPA. The rest is luck.
+- **With few past students, tune the penalty** (`alpha` in scikit-learn, which keeps the weights small). With 200 students, the default gives worse percentages than telling everyone the same chance. Tuned, logistic regression is ahead of tuned forests and boosted trees again. On this data it matters below about 1,000 students. Tuning never hurts, so when in doubt, tune.
+- **The other placement file gives the same answer.** On the 2026 dataset of [`student_placement_ml_project`](../student_placement_ml_project), tuned boosted trees reach an AUC of 0.5845 and logistic regression 0.5849.
+
+## Run it
+
+You need Python 3.12 or newer. Keep the folder `student_placement_ml_project` next to this one, because the benchmark also reads its data. If LightGBM doesn't load on a Mac, run `brew install libomp`.
+
+```bash
+cd student_placement_best_approach
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+```bash
+python -m pytest                               # 9 tests, about 10 seconds
+python -m src.benchmark                        # trains everything and rewrites artifacts/, about 5 minutes
+jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the charts, about 10 seconds
+```
+
+## What is where
+
+| Path | What it does |
+|---|---|
+| `src/approach.py` | The recommended models, and the rule for whom to call |
+| `src/generator.py` | The recovered recipe. It makes new students and knows their true chances |
+| `src/benchmark.py` | Trains and scores every approach |
+| `src/scoring.py`, `src/data.py`, `src/figures.py` | The scores, the course project's split, the charts |
+| `artifacts/` | The result tables |
+| `tests/` | The recipe rebuilds the file, the scores agree with scikit-learn, and the models come as close to the truth as claimed |
+
+## Limitations
+
+- **Both datasets are synthetic and suit a straight-line model.** Real placements may have hard rules, such as a minimum CGPA. On real data, compare logistic regression with boosted trees before trusting it.
+- **The recipe is only the judge.** No model gets to see it, and no setting was chosen with it. The tuned models' settings come from a search over about 2,600 settings that used the training students. That search isn't included here.
+- **High risk is not the same as benefiting most.** The data doesn't record any counselling, so it can't show whether a session helps.
+
+## Data
+
+[Student Placement Prediction Dataset](https://www.kaggle.com/datasets/suhanigupta04/student-placement-prediction-dataset) from Kaggle, which lists it as CC0 (public domain).

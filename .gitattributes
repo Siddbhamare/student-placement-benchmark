@@ -1,0 +1,2 @@
+# Keep the line endings, or the byte-for-byte test fails on Windows
+data/raw/*.csv -text

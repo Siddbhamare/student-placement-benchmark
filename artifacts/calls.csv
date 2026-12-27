@@ -1,0 +1,10 @@
+rule,approach,cutoff,calls_per_1000,unplaced_caught,recommended_with_as_many_calls,test_accuracy,test_macro_f1,test_unplaced_caught
+Riskiest 20%,"Logistic regression, 13 features",0.563601,200.000000,0.334238,0.334238,0.693450,0.601999,0.339572
+Risk of 1 in 3 or more,"Logistic regression, 13 features",0.666667,413.843333,0.594430,0.594430,0.644850,0.617928,0.601745
+Best macro-F1 on the training data,"Logistic regression, 13 features",0.635000,340.636667,0.512877,0.512877,0.667050,0.623718,0.519746
+Chance of 50% or less,"Logistic regression, 13 features",0.500000,111.723333,0.203619,0.203619,0.699300,0.552920,0.201586
+Chance of 50% or less,Logistic regression with class weights,0.500000,458.273333,0.640449,0.640485,0.632500,0.613521,0.651705
+Chance of 50% or less,Random forest with SMOTE,0.500000,164.413333,0.269072,0.283622,0.689600,0.576068,0.272958
+Chance of 60% or less,Random forest with SMOTE,0.600000,378.036667,0.539159,0.555445,0.650800,0.615397,0.550991
+Chance of 50% or less,"Random forest, default settings",0.500000,105.650000,0.180697,0.193941,0.693200,0.539201,0.182554
+Chance of 50% or less,"Boosted trees (XGBoost), default settings",0.500000,138.113333,0.227954,0.244522,0.687750,0.556401,0.227756

@@ -1,0 +1,6 @@
+approach,course_project,test_rmse,off_by,rmse_to_expect
+The true averages,False,1.185327,0.000000,1.200000
+"Linear regression, 7 features",False,1.185275,0.014067,1.200082
+"Ridge, all 16 features",True,1.185303,0.018038,1.200136
+"Boosted trees (LightGBM), tuned",False,1.187764,0.086448,1.203110
+"Random forest, tuned",False,1.261455,0.431084,1.275082

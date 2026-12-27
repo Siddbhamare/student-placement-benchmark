@@ -1,0 +1,12 @@
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+scikit-learn>=1.10
+statsmodels>=0.14
+joblib>=1.4
+imbalanced-learn>=0.14.2
+lightgbm>=4.6
+xgboost>=3.0
+matplotlib>=3.9
+jupyter>=1.0
+pytest>=8.0

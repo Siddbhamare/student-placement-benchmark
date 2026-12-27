@@ -1,0 +1,4 @@
+approach,auc,log_loss,accuracy,macro_f1,unplaced_caught,called
+Logistic regression,0.584930,0.677643,0.570050,0.535903,0.328063,0.273350
+"Boosted trees (LightGBM), tuned",0.584498,0.677804,0.569750,0.530585,0.308410,0.255750
+"Random forest, tuned",0.579466,0.679318,0.565750,0.515465,0.267457,0.222450
