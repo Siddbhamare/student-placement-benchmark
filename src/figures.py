@@ -84,9 +84,9 @@ def calls(risk, truth, others):
 
 def small_data(table):
     """How the models do with fewer past students to learn from. `table`: artifacts/small_data.csv"""
-    colors = {"Logistic regression, tuned penalty": BLUE, "Logistic regression, default penalty": "#92bef0",
-              "Boosted trees, tuned": GREEN, "Random forest, tuned": ORANGE}
-    fig, ax = plt.subplots(figsize=(8.2, 4.8))
+    colors = {"Points score, no training": INK, "Logistic regression, tuned penalty": BLUE,
+              "Logistic regression, default penalty": "#92bef0", "Boosted trees, tuned": GREEN, "Random forest, tuned": ORANGE}
+    fig, ax = plt.subplots(figsize=(8.2, 5.2))
     for column, label in (("same_chance_for_all_log_loss", "Same chance for everyone"),
                           ("best_possible_log_loss", "Best possible")):
         value = table[column].iloc[0]
@@ -97,10 +97,12 @@ def small_data(table):
         ax.plot(rows["students"], rows["log_loss"], "-o", color=color, label=name, markersize=7,
                 markeredgecolor="white", markeredgewidth=1.5, zorder=3 if color == BLUE else 2)
     ax.set_xscale("log")
-    ax.set_xticks([200, 500, 1000, 2000, 5000, 10_000], ["200", "500", "1,000", "2,000", "5,000", "10,000"])
+    sizes = sorted(table["students"].unique())
+    ax.set_xticks(sizes, [f"{n:,}" for n in sizes])
     ax.minorticks_off()
     ax.set(xlabel="Past students to learn from", ylabel="Log loss on fresh students (lower is better)")
-    ax.set_title("With little data, tune the penalty")
+    ax.set_ylim(0.57, 0.66)  # the default penalty goes off the chart at 100 students
+    ax.set_title("With very few students, simple points beat every model")
     ax.grid(axis="y")
-    ax.legend(loc="upper right", bbox_to_anchor=(1, 1.04))
+    ax.legend(loc="upper right", bbox_to_anchor=(1, 0.99))
     return fig

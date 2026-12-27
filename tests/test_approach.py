@@ -1,9 +1,9 @@
 """The recommended models get as close to the truth as claimed, and the calling rule costs least."""
 import numpy as np
 
-from src.approach import placement_model, risk_cutoff, riskiest, salary_model
+from src.approach import FEATURES, placement_model, points_model, risk_cutoff, riskiest, salary_model
 from src.data import fresh_students, load_students, split_for_placement, split_for_salary
-from src.generator import true_mean_salary, true_probability
+from src.generator import generate, true_mean_salary, true_probability
 from src.scoring import score
 
 STUDENTS, FRESH = load_students(), fresh_students(100_000)
@@ -22,6 +22,14 @@ def test_salary_model_finds_the_true_average_salary():
     train, _ = split_for_salary(STUDENTS)
     predicted = salary_model().fit(train, train["salary_package_lpa"]).predict(FRESH)
     assert np.abs(predicted - true_mean_salary(FRESH)).max() < 0.1
+
+
+def test_points_rank_better_than_logistic_regression_with_100_students():
+    def average_auc(model):
+        colleges = [generate(seed=seed, n=100) for seed in range(20)]
+        return np.mean([score(TRUE_CHANCE, model.fit(past[FEATURES], past["placement_status"]).predict_proba(FRESH)[:, 1])["auc"]
+                        for past in colleges])
+    assert average_auc(points_model()) > average_auc(placement_model()) + 0.02
 
 
 def test_riskiest_students_come_first():

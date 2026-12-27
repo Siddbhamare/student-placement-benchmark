@@ -1,8 +1,8 @@
 # Student placement: the best approach
 
-**Plain logistic regression is the best model for this data. It reaches an AUC of 0.6841, and the best possible is 0.6844.** AUC is how often a model ranks a placed student above an unplaced one, and 0.5 is guessing. This is a follow-up to a course project that predicted which students get placed and what they earn.
+**Plain logistic regression is the best model for this data. It reaches an AUC of 0.6841, and the best possible is 0.6844.** AUC is how often a model ranks a placed student above an unplaced one, and 0.5 is guessing. This is a follow-up, made after the course, to a group project that predicted which students get placed and what they earn.
 
-> **The best possible score is known because the students are invented.** This synthetic Kaggle file came from a recipe: a formula plus numpy's random numbers with seed 42. The recipe was worked out from the data and rebuilds the file byte for byte, so every student's true chance is known. The scores say nothing about real students.
+> **The best possible score is known because the students are invented.** This synthetic Kaggle file came from a recipe: a formula that adds up weighted features, plus numpy's random numbers with seed 42. The recipe was worked out from the data and rebuilds the file byte for byte, so every student's true chance is known. The scores say nothing about real students.
 
 ![14 approaches and their distance to the best possible AUC of 0.6844. Plain logistic regression is the closest.](reports/figures/approaches.png)
 
@@ -15,6 +15,7 @@ The [notebook](notebooks/01_best_approach.ipynb) tells the whole story, with the
 | Who gets placed? | **Logistic regression on 13 features**, without class weights and without SMOTE |
 | What do they earn? | **Linear regression on 7 features**, within 1.53 LPA (lakh rupees a year) for 80% of students |
 | Whom to help? | **Call the riskiest students first**, until the counselling sessions run out |
+| Only about 200 past students? | **A simple points score**: every feature counts the same, and backlogs count against |
 
 The models and the rule are in [`src/approach.py`](src/approach.py).
 
@@ -33,7 +34,7 @@ Each model calls a student in for counselling when the chance of placement looks
 | **Recommended** | Plain logistic regression | 63.5% or less, chosen on the training data | 0.6856 | 66.7% | 0.624 | 52% |
 | **Recommended** | Plain logistic regression | 66.7% or less (a risk of 1 in 3 or more) | 0.6856 | 64.5% | 0.618 | 60% |
 
-The three recommended rows are one model with three cutoffs. The first is best for accuracy, the second for macro-F1 (the average F1 score of the two groups), and the third reaches more unplaced students. With the same number of calls, the project's logistic regression reaches just as many, and its forests and XGBoost 1 to 2 percentage points fewer.
+**The project had already picked the right model.** Its logistic regression ranks students as well as the recommended one. What is new is that the percentages are honest and the cutoff is a choice. The three recommended rows are one model with three cutoffs: the first is best for accuracy, the second for macro-F1 (the average F1 score of the two groups), and the third reaches more unplaced students. With the same number of calls, the project's logistic regression reaches just as many, and its forests and XGBoost 1 to 2 percentage points fewer.
 
 ![Calling the riskiest students first reaches far more unplaced students than calling at random. The course project's models are single points on or just below that curve.](reports/figures/calls.png)
 
@@ -46,7 +47,7 @@ Newer library versions moved the forest and XGBoost scores by up to 0.1 percenta
 - **If several colleges share the sessions, first decide how to split them.** One list with room for a fifth of all students reaches 50% of the unplaced students from Tier-3 colleges, but only 2% of those from Tier-1. A better model wouldn't change that.
 - **The simplest model wins because the recipe is simple.** It adds up weighted features, which is what logistic regression assumes. Forests, boosted trees, votes and PCA only add noise or lose information.
 - **The project's salary model was already as good as it gets.** Its Ridge model, this linear regression and the true average salaries all have a test RMSE of 1.1853 LPA. The rest is luck.
-- **With few past students, tune the penalty** (`alpha` in scikit-learn, which keeps the weights small). With 200 students, the default gives worse percentages than telling everyone the same chance. Tuned, logistic regression is ahead of tuned forests and boosted trees again. On this data it matters below about 1,000 students. Tuning never hurts, so when in doubt, tune.
+- **With very few past students, simple points beat every trained model.** Count every feature equally, with backlogs against. With 200 past students, that ranks students better than the best trained model (AUC 0.645 against 0.627). From about 500, logistic regression is ahead again. Then tune its penalty (`alpha` in scikit-learn), because the default gives poor percentages on small data.
 - **The other placement file gives the same answer.** On the 2026 dataset of [`student_placement_ml_project`](../student_placement_ml_project), tuned boosted trees reach an AUC of 0.5845 and logistic regression 0.5849.
 
 ## Run it
@@ -61,7 +62,7 @@ pip install -r requirements.txt
 ```
 
 ```bash
-python -m pytest                               # 9 tests, about 10 seconds
+python -m pytest                               # 10 tests, about 10 seconds
 python -m src.benchmark                        # trains everything and rewrites artifacts/, about 5 minutes
 jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the charts, about 10 seconds
 ```
@@ -70,7 +71,7 @@ jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the cha
 
 | Path | What it does |
 |---|---|
-| `src/approach.py` | The recommended models, and the rule for whom to call |
+| `src/approach.py` | The recommended models, the points score, and the rule for whom to call |
 | `src/generator.py` | The recovered recipe. It makes new students and knows their true chances |
 | `src/benchmark.py` | Trains and scores every approach |
 | `src/scoring.py`, `src/data.py`, `src/figures.py` | The scores, the course project's split, the charts |

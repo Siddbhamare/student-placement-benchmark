@@ -32,7 +32,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer
 from xgboost import XGBClassifier
 
-from src.approach import FEATURES, inputs, placement_model, risk_cutoff, salary_model
+from src.approach import FEATURES, inputs, placement_model, points_model, risk_cutoff, salary_model
 from src.data import ROOT, fresh_students, load_students, split_for_placement, split_for_salary
 from src.generator import SALARY_NOISE, generate, true_mean_salary, true_probability
 from src.scoring import score
@@ -167,12 +167,13 @@ def compare_salary(students, fresh):
 
 
 def small_data_models():
-    """The default penalty, and three models tuned the same way: 5-fold cross-validation on the past students."""
+    """The tuned ones all use the same method: 5-fold cross-validation on the past students."""
     def tuned(model, setting, values):
-        return GridSearchCV(model, {setting: values}, scoring="neg_log_loss", cv=5)
+        return make_pipeline(inputs(FEATURES), GridSearchCV(model, {setting: values}, scoring="neg_log_loss", cv=5))
 
     return {
-        "Logistic regression, default penalty": LogisticRegression(),
+        "Points score, no training": points_model(),
+        "Logistic regression, default penalty": make_pipeline(inputs(FEATURES), LogisticRegression()),
         "Logistic regression, tuned penalty": tuned(LogisticRegression(), "alpha", np.logspace(4, -2, 13)),
         "Boosted trees, tuned": tuned(
             LGBMClassifier(max_depth=2, learning_rate=0.05, min_child_samples=20, reg_lambda=10, subsample=0.7,
@@ -187,7 +188,7 @@ def score_one_college(n, repeat, judge, truth):
     past = generate(seed=n + repeat, n=n)
     rows = []
     for name, model in small_data_models().items():
-        model = make_pipeline(inputs(FEATURES), model).fit(past[FEATURES], past["placement_status"])
+        model.fit(past[FEATURES], past["placement_status"])
         result = score(truth, model.predict_proba(judge[FEATURES])[:, 1])
         rows.append({"students": n, "approach": name, "auc": result["auc"], "log_loss": result["log_loss"]})
     return rows
@@ -197,7 +198,7 @@ def compare_small_data(fresh):
     """The same question for a college with fewer past students, repeated because small samples depend on luck."""
     judge = fresh.head(50_000)
     truth = true_probability(judge)
-    repeats = {200: 40, 500: 25, 1000: 20, 2000: 10, 5000: 8, 10_000: 5}
+    repeats = {100: 40, 200: 40, 500: 25, 1000: 20, 2000: 10, 5000: 8, 10_000: 5}
     colleges = Parallel(n_jobs=-1)(
         delayed(score_one_college)(n, repeat, judge, truth) for n in repeats for repeat in range(repeats[n]))
     average = pd.DataFrame(sum(colleges, [])).groupby(["students", "approach"], sort=False).mean().reset_index()

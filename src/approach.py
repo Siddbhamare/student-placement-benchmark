@@ -1,9 +1,9 @@
-"""The recommended approach: two straight-line models and one rule for choosing whom to call."""
+"""The recommended approach: two straight-line models, a points score for tiny colleges, and one rule for whom to call."""
 import numpy as np
 from sklearn.compose import make_column_transformer
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 CATEGORIES = ["branch", "college_tier"]
 FEATURES = CATEGORIES + [
@@ -31,6 +31,23 @@ def placement_model():
 def salary_model():
     """Salary in LPA. Train it on placed students only; the others have no salary."""
     return make_pipeline(inputs(SALARY_FEATURES), LinearRegression())
+
+
+def more_is_better(students):
+    """All features as numbers where more is better. Branch stays out, because it has no natural order."""
+    table = students[[f for f in FEATURES if f != "branch"]].copy()
+    table["college_tier"] = table["college_tier"].map({"Tier-1": 2, "Tier-2": 1, "Tier-3": 0})
+    table["backlogs"] = -table["backlogs"]
+    return table.astype(float)
+
+
+def add_up(columns):
+    return columns.sum(axis=1, keepdims=True)
+
+
+def points_model():
+    """For about 200 past students or fewer. Every feature counts the same; only the step from points to chance is learned."""
+    return make_pipeline(FunctionTransformer(more_is_better), StandardScaler(), FunctionTransformer(add_up), LogisticRegression())
 
 
 def riskiest(risk, sessions):

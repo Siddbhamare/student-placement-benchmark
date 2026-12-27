@@ -1,24 +1,35 @@
 students,approach,auc,log_loss,best_possible_log_loss,same_chance_for_all_log_loss
+100,"Points score, no training",0.644884,0.604306,0.574873,0.621651
+100,"Logistic regression, default penalty",0.591033,0.718901,0.574873,0.621651
+100,"Logistic regression, tuned penalty",0.593522,0.625483,0.574873,0.621651
+100,"Boosted trees, tuned",0.575096,0.624149,0.574873,0.621651
+100,"Random forest, tuned",0.579201,0.621745,0.574873,0.621651
+200,"Points score, no training",0.645402,0.597232,0.574873,0.621651
 200,"Logistic regression, default penalty",0.625972,0.639336,0.574873,0.621651
 200,"Logistic regression, tuned penalty",0.626713,0.606142,0.574873,0.621651
 200,"Boosted trees, tuned",0.597269,0.615962,0.574873,0.621651
 200,"Random forest, tuned",0.602603,0.609942,0.574873,0.621651
+500,"Points score, no training",0.645398,0.594896,0.574873,0.621651
 500,"Logistic regression, default penalty",0.652966,0.598381,0.574873,0.621651
 500,"Logistic regression, tuned penalty",0.651980,0.593501,0.574873,0.621651
 500,"Boosted trees, tuned",0.627481,0.602930,0.574873,0.621651
 500,"Random forest, tuned",0.631966,0.601342,0.574873,0.621651
+1000,"Points score, no training",0.645413,0.593534,0.574873,0.621651
 1000,"Logistic regression, default penalty",0.665177,0.586359,0.574873,0.621651
 1000,"Logistic regression, tuned penalty",0.665012,0.585267,0.574873,0.621651
 1000,"Boosted trees, tuned",0.647187,0.593824,0.574873,0.621651
 1000,"Random forest, tuned",0.645636,0.595263,0.574873,0.621651
+2000,"Points score, no training",0.645598,0.593022,0.574873,0.621651
 2000,"Logistic regression, default penalty",0.676125,0.580197,0.574873,0.621651
 2000,"Logistic regression, tuned penalty",0.675799,0.579758,0.574873,0.621651
 2000,"Boosted trees, tuned",0.661271,0.587003,0.574873,0.621651
 2000,"Random forest, tuned",0.655598,0.590410,0.574873,0.621651
+5000,"Points score, no training",0.645598,0.592727,0.574873,0.621651
 5000,"Logistic regression, default penalty",0.680476,0.576998,0.574873,0.621651
 5000,"Logistic regression, tuned penalty",0.680354,0.577083,0.574873,0.621651
 5000,"Boosted trees, tuned",0.671203,0.581959,0.574873,0.621651
 5000,"Random forest, tuned",0.663452,0.586892,0.574873,0.621651
+10000,"Points score, no training",0.645495,0.592803,0.574873,0.621651
 10000,"Logistic regression, default penalty",0.681919,0.576244,0.574873,0.621651
 10000,"Logistic regression, tuned penalty",0.681933,0.576198,0.574873,0.621651
 10000,"Boosted trees, tuned",0.675440,0.579594,0.574873,0.621651
