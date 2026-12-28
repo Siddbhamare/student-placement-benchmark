@@ -54,7 +54,7 @@
   .result p { margin: 0; font-size: 14px; color: var(--soft); }
   .result #spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  @media (max-width: 800px) {
+  @media (max-width: 800px), (max-height: 330px) {  /* phones, also held sideways */
     html { scroll-padding-top: 170px; }  /* keeps the focused slider out from under the result bar */
     body { padding: 24px 20px 40px; }
     h1 { font-size: 28px; }
@@ -229,7 +229,11 @@ $("student").addEventListener("input", () => {
 // On Android, a swipe that starts on a slider moves it before the page scrolls. Put the slider back.
 const before = {};    // one value per finger
 $("student").addEventListener("pointerdown", (event) => { before[event.pointerId] = event.target.value; });
-$("student").addEventListener("pointercancel", (event) => { event.target.value = before[event.pointerId]; update(); });
+$("student").addEventListener("pointercancel", (event) => {
+  if (event.pointerType === "mouse") return;    // a mouse gets here only by dragging selected text
+  event.target.value = before[event.pointerId];
+  update();
+});
 
 update();
 </script>
