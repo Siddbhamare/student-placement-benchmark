@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student placement calculator</title>
+<meta name="description" content="Describe a student and see how a simple model rates the chance of being placed, and the salary. The model learned from invented students.">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #ffffff; --panel: #f6f8fb; --ink: #191919; --soft: #5c5c5c; --line: #dce1e7;
+    --accent: #257de0; --track: #d3e4f9; --link: #1a62b8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #191919; --panel: #222426; --ink: #efefef; --soft: #ababab; --line: #3a3d41;
+      --accent: #338ced; --track: #263f5b; --link: #7db8f7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto; max-width: 1060px; padding: 40px 24px 48px;
+    background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; }
+  h2, legend { margin: 0 0 14px; padding: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+  p { margin: 0 0 12px; max-width: 62ch; text-wrap: pretty; }
+  a { color: var(--link); }
+  .lead { font-size: 18px; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px 56px; align-items: start; margin: 32px 0 40px; }
+  form { grid-column: 1; grid-row: 1; }
+  fieldset { min-width: 0; margin: 0 0 36px; padding: 0; border: 0; }
+  fieldset:last-child { margin-bottom: 0; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 18px 36px; }
+  .field { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 4px 12px; }
+  .field span { font-weight: 600; font-variant-numeric: tabular-nums; }
+  input, select { grid-column: 1 / -1; width: 100%; margin: 0; font: inherit; }
+  input { height: 28px; accent-color: var(--accent); cursor: pointer; }
+  select { height: 38px; padding: 0 8px; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .result {
+    grid-column: 2; grid-row: 1; position: sticky; top: 24px; display: grid; gap: 28px;
+    padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .result h2 { margin: 0; font-size: 16px; }
+  .number { margin-bottom: 4px; font-size: 32px; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
+  #chance { font-size: 64px; line-height: 1.05; }
+  .bar { position: relative; height: 8px; margin: 12px 0 8px; background: var(--track); border-radius: 4px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .bar b { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--ink); }
+  .result p { margin: 0; font-size: 14px; color: var(--soft); }
+  .result #spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 800px) {
+    html { scroll-padding-top: 170px; }  /* keeps the focused slider out from under the result bar */
+    body { padding: 24px 20px 40px; }
+    h1 { font-size: 28px; }
+    main { display: block; margin-top: 20px; }
+    .fields { row-gap: 14px; }
+    .result {
+      top: 0; z-index: 1; grid-template-columns: 1fr 1fr; gap: 20px; margin: 0 -20px 28px; padding: 12px 20px;
+      border-width: 1px 0; border-radius: 0;
+    }
+    .result h2 { font-size: 14px; }
+    .result p { font-size: 13px; line-height: 1.35; }
+    .number, #chance { font-size: 28px; line-height: 1.25; }
+    .bar { margin: 8px 0 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Student placement calculator</h1>
+  <p class="lead">Describe a student. See the chance of being placed (hired through campus recruiting), and the salary in LPA (lakh rupees a year, 1 lakh = 100,000).</p>
+  <p><strong>For demonstration only.</strong> The model learned from invented students, so it says nothing about real people.</p>
+</header>
+
+<main>
+  <section class="result" aria-label="Result">
+    <div>
+      <h2>Chance of placement</h2>
+      <div class="number" id="chance"></div>
+      <div class="bar" aria-hidden="true"><i id="chance-bar"></i><b style="left: 68%"></b></div>
+      <p>All invented students: 68%</p>
+    </div>
+    <div>
+      <h2>Salary if placed</h2>
+      <div class="number" id="salary"></div>
+      <p>8 in 10 earn <span id="salary-range"></span></p>
+    </div>
+    <p id="spoken" role="status"></p>
+  </section>
+
+  <form id="student" autocomplete="off">
+    <fieldset>
+      <legend>Counts for the chance and the salary</legend>
+      <div class="fields" id="both">
+        <div class="field">
+          <label for="college_tier">College tier (1 is the top)</label>
+          <select id="college_tier" name="college_tier">
+            <option value="Tier-1">Tier 1</option>
+            <option value="Tier-2" selected>Tier 2</option>
+            <option value="Tier-3">Tier 3</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Counts only for the chance</legend>
+      <div class="fields" id="chance-only">
+        <div class="field">
+          <label for="branch">Branch (field of study)</label>
+          <select id="branch" name="branch">
+            <option value="CSE">Computer science</option>
+            <option value="IT">Information technology</option>
+            <option value="ECE">Electronics and communication</option>
+            <option value="EE">Electrical</option>
+            <option value="ME">Mechanical</option>
+            <option value="CE">Civil</option>
+            <option value="Chemical">Chemical</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Counts only for the salary</legend>
+      <div class="fields" id="salary-only"></div>
+    </fieldset>
+  </form>
+</main>
+
+<footer>
+  <h2>How it works</h2>
+  <p>Two simple formulas do all the work: a logistic regression for the chance and a linear regression for the salary.
+     They learned from a <a href="https://www.kaggle.com/datasets/suhanigupta04/student-placement-prediction-dataset" target="_blank" rel="noopener">public dataset of invented students</a>.</p>
+  <p>In a comparison with 13 other ways to predict the chance, including random forests, boosted trees and a neural network, none did better.</p>
+</footer>
+
+<script>
+// The two trained models, written as "start + weight x value". The chance also goes through the logistic curve.
+const MODEL = {
+  chance: {
+    start: -5.1688, cgpa: 0.29149, backlogs: -0.147468, coding_skills: 0.138236, dsa_score: 0.118816,
+    aptitude_score: 0.009172, communication_skills: 0.083061, internships: 0.252727, projects_count: 0.135849,
+    certifications: 0.114593, hackathons: 0.09281, open_source_contributions: 0.068648,
+    branch: { CSE: 0.348975, IT: 0.323949, ECE: 0.250267, EE: 0.098616, ME: 0.087627, CE: 0.023045, Chemical: 0 },
+    college_tier: { "Tier-1": 1.063257, "Tier-2": 0.517436, "Tier-3": 0 },
+  },
+  salary: {
+    start: 0.028068, cgpa: 0.798573, coding_skills: 0.493642, dsa_score: 0.603501, ml_knowledge: 0.399997, system_design: 0.30015,
+    internships: 1.2055, college_tier: { "Tier-1": 2.487516, "Tier-2": 0.500632, "Tier-3": 0 },
+  },
+};
+const SALARY_RANGE = 1.53;    // 8 in 10 placed students are within this many LPA of the estimate
+
+// where it goes: [name, label, lowest, highest, step, start]
+const SLIDERS = {
+  "both": [
+    ["cgpa", "CGPA (grade average, out of 10)", 4, 10, 0.1, 7.2],
+    ["coding_skills", "Coding skills", 1, 10, 0.5, 6],
+    ["dsa_score", "Data structures and algorithms", 1, 10, 0.5, 5.5],
+    ["internships", "Internships", 0, 3, 1, 1],
+  ],
+  "chance-only": [
+    ["backlogs", "Backlogs (failed courses)", 0, 3, 1, 0],
+    ["aptitude_score", "Aptitude test (out of 100)", 20, 100, 1, 65],
+    ["communication_skills", "Communication skills", 1, 10, 0.5, 6],
+    ["projects_count", "Projects", 0, 5, 1, 2],
+    ["certifications", "Certifications", 0, 4, 1, 1],
+    ["hackathons", "Hackathons", 0, 3, 1, 1],
+    ["open_source_contributions", "Open source contributions", 0, 2, 1, 0],
+  ],
+  "salary-only": [
+    ["ml_knowledge", "Machine learning knowledge", 0, 10, 0.5, 4.5],
+    ["system_design", "System design", 0, 10, 0.5, 4],
+  ],
+};
+
+function add(weights, student) {
+  let sum = weights.start;
+  for (const name in weights) {
+    if (name === "start") continue;
+    const weight = weights[name];
+    sum += typeof weight === "number" ? weight * student[name] : weight[student[name]];
+  }
+  return sum;
+}
+
+function predict(student) {
+  return { chance: 1 / (1 + Math.exp(-add(MODEL.chance, student))), salary: add(MODEL.salary, student) };
+}
+
+const $ = (id) => document.getElementById(id);
+
+for (const [group, sliders] of Object.entries(SLIDERS)) {
+  for (const [name, label, min, max, step, value] of sliders) {
+    $(group).insertAdjacentHTML("beforeend", `
+      <div class="field">
+        <label for="${name}">${label}</label><span></span>
+        <input type="range" id="${name}" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}">
+      </div>`);
+  }
+}
+
+function update() {
+  for (const slider of $("student").querySelectorAll("input")) {
+    slider.previousElementSibling.textContent = slider.value;
+  }
+  const { chance, salary } = predict(Object.fromEntries(new FormData($("student"))));
+  $("chance").textContent = `${Math.min(99, Math.round(100 * chance))}%`;    // nobody is certain to be placed
+  $("chance-bar").style.width = `${100 * chance}%`;
+  $("salary").textContent = `${salary.toFixed(1)} LPA`;
+  $("salary-range").textContent = `${(salary - SALARY_RANGE).toFixed(1)} to ${(salary + SALARY_RANGE).toFixed(1)}`;
+}
+
+let pause;
+$("student").addEventListener("input", () => {
+  update();
+  clearTimeout(pause);    // screen readers hear the result once, after the slider stops
+  pause = setTimeout(() => {
+    $("spoken").textContent = `Chance of placement ${$("chance").textContent}, salary if placed ${$("salary").textContent}`;
+  }, 1000);
+});
+
+// On Android, a swipe that starts on a slider moves it before the page scrolls. Put the slider back.
+const before = {};    // one value per finger
+$("student").addEventListener("pointerdown", (event) => { before[event.pointerId] = event.target.value; });
+$("student").addEventListener("pointercancel", (event) => { event.target.value = before[event.pointerId]; update(); });
+
+update();
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 
 ![14 approaches and their distance to the best possible AUC of 0.6844. Plain logistic regression is the closest.](reports/figures/approaches.png)
 
-The [notebook](notebooks/01_best_approach.ipynb) tells the whole story, with the code.
+The [notebook](notebooks/01_best_approach.ipynb) tells the whole story, with the code. To try the models, use the [web page](https://huggingface.co/spaces/siddbhamare/student-placement-calculator): describe a student and see the chance of placement and the salary.
 
 ## What to use
 
@@ -76,6 +76,7 @@ jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the cha
 | `src/benchmark.py` | Trains and scores every approach |
 | `src/scoring.py`, `src/data.py`, `src/figures.py` | The scores, the course project's split, the charts |
 | `artifacts/` | The result tables |
+| `placement_page/` | The web page, as published on Hugging Face. It holds the weights of the two trained models |
 | `tests/` | The recipe rebuilds the file, the scores agree with scikit-learn, and the models come as close to the truth as claimed |
 
 ## Limitations
