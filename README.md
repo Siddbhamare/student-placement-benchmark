@@ -48,11 +48,11 @@ Newer library versions moved the forest and XGBoost scores by up to 0.1 percenta
 - **The simplest model wins because the recipe is simple.** It adds up weighted features, which is what logistic regression assumes. Forests, boosted trees, votes and PCA only add noise or lose information.
 - **The project's salary model was already as good as it gets.** Its Ridge model, this linear regression and the true average salaries all have a test RMSE of 1.1853 LPA. The rest is luck.
 - **With very few past students, simple points beat every trained model.** Count every feature equally, with backlogs against. With 200 past students, that ranks students better than the best trained model (AUC 0.645 against 0.627). From about 500, logistic regression is ahead again. Then tune its penalty (`alpha` in scikit-learn), because the default gives poor percentages on small data.
-- **The other placement file gives the same answer.** On the 2026 dataset of [`student_placement_ml_project`](../student_placement_ml_project), tuned boosted trees reach an AUC of 0.5845 and logistic regression 0.5849.
+- **The other placement file gives the same answer.** On a [second Kaggle dataset](#data), from 2026, tuned boosted trees reach an AUC of 0.5845 and logistic regression 0.5849.
 
 ## Run it
 
-You need Python 3.12 or newer. Keep the folder `student_placement_ml_project` next to this one, because the benchmark also reads its data. If LightGBM doesn't load on a Mac, run `brew install libomp`.
+You need Python 3.12 or newer. If LightGBM doesn't load on a Mac, run `brew install libomp`.
 
 ```bash
 cd student_placement_best_approach
@@ -62,7 +62,7 @@ pip install -r requirements.txt
 ```
 
 ```bash
-python -m pytest                               # 10 tests, about 10 seconds
+python -m pytest                               # 11 tests, about 10 seconds
 python -m src.benchmark                        # trains everything and rewrites artifacts/, about 5 minutes
 jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the charts, about 10 seconds
 ```
@@ -87,4 +87,7 @@ jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the cha
 
 ## Data
 
-[Student Placement Prediction Dataset](https://www.kaggle.com/datasets/suhanigupta04/student-placement-prediction-dataset) from Kaggle, which lists it as CC0 (public domain).
+Both datasets come from Kaggle, which lists them as CC0 (public domain). The files are in `data/raw/`:
+
+- `student_placement_synthetic.csv`: [Student Placement Prediction Dataset](https://www.kaggle.com/datasets/suhanigupta04/student-placement-prediction-dataset) by suhanigupta04. Almost everything here is about this one.
+- `student_placement_prediction_dataset_2026.csv`: [Student Placement Prediction Dataset 2026](https://www.kaggle.com/datasets/sehaj1104/student-placement-prediction-dataset-2026) by sehaj1104. It is only used to check the answer on other data.

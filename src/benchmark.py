@@ -41,6 +41,7 @@ RECOMMENDED = "Logistic regression, 13 features"
 CLASS_WEIGHTS = "Logistic regression with class weights"
 SMOTE_FOREST = "Random forest with SMOTE"
 TRUE_CHANCES = "The true chances"
+DATASET_2026 = ROOT / "data" / "raw" / "student_placement_prediction_dataset_2026.csv"
 
 
 def placement_approaches():
@@ -208,9 +209,8 @@ def compare_small_data(fresh):
 
 
 def compare_2026_dataset():
-    """The other placement file in this repository, with the split its own project uses."""
-    students = pd.read_csv(ROOT.parent / "student_placement_ml_project" / "data" / "raw"
-                           / "student_placement_prediction_dataset_2026.csv")
+    """The other placement file, from 2026, split the same way as the first one."""
+    students = pd.read_csv(DATASET_2026)
     placed = (students["placement_status"] == "Placed").astype(int)
     features = students.drop(columns=["student_id", "placement_status", "salary_package_lpa"])
     categories = ["gender", "branch", "college_tier", "volunteer_experience"]
