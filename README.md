@@ -70,6 +70,8 @@ python -m src.benchmark                        # trains everything and rewrites 
 jupyter lab notebooks/01_best_approach.ipynb   # "Run All Cells" redraws the charts, about 10 seconds
 ```
 
+The tables were made with scikit-learn 1.10.0, LightGBM 4.7.0, XGBoost 3.5.0 and numpy 2.6.0. Other versions can move the tree models' scores a little.
+
 ## What is where
 
 | Path | What it does |
