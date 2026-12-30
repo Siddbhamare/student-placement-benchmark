@@ -30,7 +30,7 @@ Each model calls a student in for counselling when the chance of placement looks
 | Course project | Logistic regression with class weights | 50% or less | 0.6856 | 63.3% | 0.614 | 65% |
 | Course project | Random forest with SMOTE | 60% or less | 0.6718 | 65.1% | 0.615 | 55% |
 | Course project | Random forest with SMOTE | 50% or less | 0.6718 | 69.0% | 0.576 | 27% |
-| Course project | Random forest, default settings | 50% or less | 0.6624 | 69.3% | 0.539 | 18% |
+| Course project | Random forest, default settings, without the project's class weights | 50% or less | 0.6624 | 69.3% | 0.539 | 18% |
 | Course project | XGBoost, default settings | 50% or less | 0.6654 | 68.8% | 0.556 | 23% |
 | **Recommended** | Plain logistic regression | 50% or less | 0.6856 | 69.9% | 0.553 | 20% |
 | **Recommended** | Plain logistic regression | 63.5% or less, chosen on the training data | 0.6856 | 66.7% | 0.624 | 52% |
@@ -40,7 +40,7 @@ Each model calls a student in for counselling when the chance of placement looks
 
 ![Calling the riskiest students first reaches far more unplaced students than calling at random. The course project's models are single points on or just below that curve.](reports/figures/calls.png)
 
-Newer library versions moved the forest and XGBoost scores by up to 0.1 percentage points from the submitted ones.
+Newer library versions moved the project's accuracy scores by up to 0.1 percentage points from the submitted ones. The plain random forest is the exception. The project gave it class weights, which newer versions of scikit-learn use in a different way, so the table shows it without them. The submitted forest had an accuracy of 69.2% and a macro-F1 of 0.52, and it reached 15% of the unplaced students.
 
 ## What we learned
 

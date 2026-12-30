@@ -76,7 +76,8 @@ def placement_approaches():
         ("Boosted trees (LightGBM), tuned", False, make_pipeline(inputs(FEATURES), boosting)),
         ("Boosted trees (XGBoost), default settings", True, make_pipeline(inputs(FEATURES), XGBClassifier())),
         ("Random forest, tuned", False, make_pipeline(inputs(FEATURES), forest)),
-        ("Random forest, default settings", True,
+        # The project's plain forest had class weights, which newer versions of scikit-learn use in a different way.
+        ("Random forest, default settings", False,
          make_pipeline(inputs(FEATURES), RandomForestClassifier(n_jobs=-1, random_state=42))),
         (SMOTE_FOREST, True, make_smote_pipeline(inputs(FEATURES), SMOTE(random_state=42), project_forest)),
         ("Same random forest without SMOTE", False, make_pipeline(inputs(FEATURES), project_forest)),
