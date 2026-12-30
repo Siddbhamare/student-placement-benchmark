@@ -55,8 +55,9 @@ Newer library versions moved the forest and XGBoost scores by up to 0.1 percenta
 You need Python 3.12 or newer. If LightGBM doesn't load on a Mac, run `brew install libomp`.
 
 ```bash
-cd student_placement_best_approach
-python -m venv .venv
+git clone https://github.com/Siddbhamare/student-placement-benchmark
+cd student-placement-benchmark
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
