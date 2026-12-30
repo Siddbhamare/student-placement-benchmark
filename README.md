@@ -92,3 +92,7 @@ Both datasets come from Kaggle, which lists them as CC0 (public domain). The fil
 
 - `student_placement_synthetic.csv`: [Student Placement Prediction Dataset](https://www.kaggle.com/datasets/suhanigupta04/student-placement-prediction-dataset) by suhanigupta04. Almost everything here is about this one.
 - `student_placement_prediction_dataset_2026.csv`: [Student Placement Prediction Dataset 2026](https://www.kaggle.com/datasets/sehaj1104/student-placement-prediction-dataset-2026) by sehaj1104. It is only used to check the answer on other data.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The data is CC0, as listed on Kaggle.
