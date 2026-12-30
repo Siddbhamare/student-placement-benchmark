@@ -1,5 +1,7 @@
 # Student placement: the best approach
 
+[![ci](https://github.com/Siddbhamare/student-placement-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Siddbhamare/student-placement-benchmark/actions/workflows/ci.yml)
+
 **Plain logistic regression is the best model for this data. It reaches an AUC of 0.6841, and the best possible is 0.6844.** AUC is how often a model ranks a placed student above an unplaced one, and 0.5 is guessing. This is a follow-up, made after the course, to a group project that predicted which students get placed and what they earn.
 
 > **The best possible score is known because the students are invented.** This synthetic Kaggle file came from a recipe: a formula that adds up weighted features, plus numpy's random numbers with seed 42. The recipe was worked out from the data and rebuilds the file byte for byte, so every student's true chance is known. The scores say nothing about real students.
