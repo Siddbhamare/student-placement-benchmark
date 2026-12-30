@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Siddbhamare/student-placement-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Siddbhamare/student-placement-benchmark/actions/workflows/ci.yml)
 
-**Plain logistic regression is the best model for this data. It reaches an AUC of 0.6841, and the best possible is 0.6844.** AUC is how often a model ranks a placed student above an unplaced one, and 0.5 is guessing. This is a follow-up, made after the course, to a group project that predicted which students get placed and what they earn.
+**Plain logistic regression is the best model for this data. It reaches an AUC of 0.6841, and the best possible is 0.6844.** AUC is how often a model ranks a placed student above an unplaced one, and 0.5 is guessing. "Placed" means hired through campus recruiting. This is my follow-up, made with Claude after a university course, to a group project that predicted which students get placed and what they earn.
 
 > **The best possible score is known because the students are invented.** This synthetic Kaggle file came from a recipe: a formula that adds up weighted features, plus numpy's random numbers with seed 42. The recipe was worked out from the data and rebuilds the file byte for byte, so every student's true chance is known. The scores say nothing about real students.
 
@@ -15,9 +15,9 @@ The [notebook](notebooks/01_best_approach.ipynb) tells the whole story, with the
 | Question | Answer |
 |---|---|
 | Who gets placed? | **Logistic regression on 13 features**, without class weights and without SMOTE |
-| What do they earn? | **Linear regression on 7 features**, within 1.53 LPA (lakh rupees a year) for 80% of students |
+| What do they earn? | **Linear regression on 7 features**, within 1.53 LPA (lakh rupees a year; 1 lakh = 100,000) for 80% of students |
 | Whom to help? | **Call the riskiest students first**, until the counselling sessions run out |
-| Only about 200 past students? | **A simple points score**: every feature counts the same, and backlogs count against |
+| Only about 200 past students? | **A simple points score**: every feature counts the same, and backlogs (failed courses) count against |
 
 The models and the rule are in [`src/approach.py`](src/approach.py).
 
